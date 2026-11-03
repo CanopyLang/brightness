@@ -1,7 +1,7 @@
 {
     "type": "package",
     "name": "canopy/brightness",
-    "summary": "Screen brightness get/set — the native impl for canopy/native's Native.Brightness",
+    "summary": "Screen brightness get — the native impl for canopy/native's Native.Brightness",
     "license": "BSD-3-Clause",
     "version": "1.0.0",
     "exposed-modules": [],
