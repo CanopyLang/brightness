@@ -1,0 +1,55 @@
+module Test.Brightness exposing (main)
+
+{-| Device-free contract tests for `Brightness`.
+
+`Native.Testing.Host` stands in for the host dispatcher, so these check the wire contract that
+`native/android/BrightnessModule.java` and `native/ios/CanopyBrightnessModule.mm` implement: module "Brightness", the
+method name, the args JSON, the reply decoding, and the failures an app sees.
+
+Run with:  canopy test tests/
+
+-}
+
+import Expect
+import Json.Encode as Encode
+import Native.Module as NM
+import Native.Testing.Host as Host
+import Brightness
+import Task
+import Test exposing (Test, asyncTest, describe)
+
+
+main : Test
+main =
+    describe "Brightness"
+        [ asyncTest "get sends {} to Brightness.get and decodes the reply"
+            (Host.run [ ( "Brightness", "get", Host.ok (Encode.object [ ( "level", Encode.float 0.5 ) ]) ) ] Brightness.get
+                |> Task.map (Expect.equal ( Ok { level = 0.5 }, [ "Brightness.get {}" ] ))
+                |> Task.mapError never
+            )
+        , asyncTest "a reply of the wrong shape fails with Decode"
+            (Host.run [ ( "Brightness", "get", Host.ok (Encode.object []) ) ] Brightness.get
+                |> Task.map (Tuple.first >> isDecodeError >> Expect.equal True)
+                |> Task.mapError never
+            )
+        , asyncTest "a host that rejects reports its code and message"
+            (Host.run [ ( "Brightness", "get", Host.fail "rejected" "no application context" ) ] Brightness.get
+                |> Task.map (Tuple.first >> Expect.equal (Err (NM.Rejected "rejected:no application context")))
+                |> Task.mapError never
+            )
+        , asyncTest "without the native module it fails with ModuleNotFound \"Brightness\""
+            (Host.runWithoutHost Brightness.get
+                |> Task.map (Expect.equal (Err (NM.ModuleNotFound "Brightness")))
+                |> Task.mapError never
+            )
+        ]
+
+
+isDecodeError : Result NM.Error a -> Bool
+isDecodeError result =
+    case result of
+        Err (NM.Decode _) ->
+            True
+
+        _ ->
+            False

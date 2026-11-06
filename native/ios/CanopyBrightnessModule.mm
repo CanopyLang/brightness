@@ -1,4 +1,4 @@
-// CanopyBrightnessModule.mm — the iOS host module behind Native.Brightness (module "Brightness").
+// CanopyBrightnessModule.mm — the iOS module behind canopy/brightness (module "Brightness").
 //
 // iOS analog of android/.../modules/BrightnessModule.java. Adopts the §4.1 CanopyModule protocol;
 // the §4.2 CanopyNativeModuleBridge wraps it into a canopy::NativeModule and registers it, so
